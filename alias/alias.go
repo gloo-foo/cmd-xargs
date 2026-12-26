@@ -1,8 +1,7 @@
-// Package alias provides unprefixed type aliases for xargs command flags.
-// This allows users to import and use shorter names:
+// Package alias provides unprefixed names for xargs command flags.
 //
-//	import "github.com/gloo-foo/cmd-xargs/alias"
-//	alias.Xargs(alias.MaxArgs(2))
+//	import xargs "github.com/gloo-foo/cmd-xargs/alias"
+//	xargs.Xargs(xargs.Command{"rm", "-f"}, xargs.MaxArgs(2))
 package alias
 
 import (
@@ -11,23 +10,28 @@ import (
 	command "github.com/gloo-foo/cmd-xargs"
 )
 
-// Xargs re-exports the constructor.
-func Xargs(opts ...any) gloo.Command[[]byte, []byte] { return command.Xargs(opts...) }
+// Option is one setting of [Xargs].
+type Option = command.Option
 
-// Subprocess re-exports the default external-process exec factory.
-func Subprocess(argv []string) gloo.Command[[]byte, []byte] { return command.Subprocess(argv) }
+// Xargs runs a command with arguments from its input; see the command package.
+func Xargs(options ...Option) gloo.Command[[]byte, []byte] { return command.Xargs(options...) }
 
 type (
-	// MaxArgs is the -n flag: max arguments per group.
-	MaxArgs = command.XargsMaxArgs
-	// Null is the -0 flag: split input on NUL bytes.
-	Null = command.XargsNull
-	// Replace is the -I flag: substitute a token per input line.
-	Replace = command.XargsReplace
-	// MaxProcs is the -P flag: max concurrent invocations.
-	MaxProcs = command.XargsMaxProcs
-	// Exec injects the per-group command factory.
+	// Command is the program to run, with its first arguments.
+	Command = command.XargsCommand
+	// Exec returns the command for one run.
 	Exec = command.XargsExec
-	// CommandFor builds the command run for one group's argv.
-	CommandFor = command.Factory
+	// MaxArgs is the -n flag.
+	MaxArgs = command.XargsMaxArgs
+	// Replace is the -I flag.
+	Replace = command.XargsReplace
+	// MaxProcs is the -P flag.
+	MaxProcs = command.XargsMaxProcs
+)
+
+const (
+	// Null is the -0 flag.
+	Null = command.XargsNull
+	// NoNull is the default.
+	NoNull = command.XargsNoNull
 )
